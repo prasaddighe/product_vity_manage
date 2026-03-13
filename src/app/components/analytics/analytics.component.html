@@ -1,0 +1,38 @@
+<header class="top-bar">
+    <div class="welcome-msg">
+        <h2>Historic Performance</h2>
+        <p>Phase-wise activity logs</p>
+    </div>
+</header>
+<div class="glass-card" style="padding: 0; overflow: hidden;">
+    <table class="history-table">
+        <thead>
+            <tr>
+                <th>Phase Date</th>
+                <th>Active Hours</th>
+                <th>Break Hours</th>
+                <th>Efficiency</th>
+                <th>Primary Focus</th>
+            </tr>
+        </thead>
+        <tbody>
+            @for (entry of history$ | async; track entry.date) {
+                <tr>
+                    <td style="font-weight:600;">{{ entry.date }}</td>
+                    <td>{{ fmtShort(entry.work) }}</td>
+                    <td style="color:var(--text-secondary);">{{ fmtShort(entry.break) }}</td>
+                    <td>
+                        <span class="accuracy-badge" [class.high]="entry.efficiency > 80" [class.med]="entry.efficiency <= 80">
+                            {{ entry.efficiency }}% Accuracy
+                        </span>
+                    </td>
+                    <td style="color:var(--accent-blue); font-weight:500;">{{ entry.project }}</td>
+                </tr>
+            } @empty {
+                <tr>
+                    <td colspan="5" style="text-align:center; padding: 4rem; opacity: 0.5;">No historical data available.</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>

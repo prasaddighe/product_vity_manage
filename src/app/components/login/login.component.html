@@ -1,0 +1,57 @@
+<div class="auth-container">
+  <div class="auth-split-layout">
+    <div class="auth-form-side">
+      <div class="auth-brand-logo">
+        <i data-lucide="zap"></i>
+      </div>
+      
+      <div class="auth-title">
+        <h1>Sign In</h1>
+        <p class="auth-subtitle">Sign In to continue to your workspace</p>
+      </div>
+
+      <div class="auth-tabs">
+        <div class="auth-tab active">Phone/Email & Password</div>
+        <div class="auth-tab">Phone & OTP</div>
+      </div>
+
+      <form (submit)="onLogin()" class="auth-form">
+        <div class="auth-input-group">
+          <label>Phone or Email<span>*</span></label>
+          <input type="text" [(ngModel)]="username" name="username" placeholder="Enter phone or email" required [disabled]="isLoading">
+        </div>
+        
+        <div class="auth-input-group">
+          <label>Password<span>*</span></label>
+          <input type="password" [(ngModel)]="password" name="password" placeholder="Enter Password" required [disabled]="isLoading">
+        </div>
+
+        <a href="javascript:void(0)" class="forgot-link">Forgot Password?</a>
+
+        @if (error) {
+          <p class="error-msg">{{ error }}</p>
+        }
+
+        <button type="submit" class="auth-primary-btn" [disabled]="isLoading">
+          @if (isLoading) {
+            <span>Signing in...</span>
+          } @else {
+            <span>Sign in</span>
+          }
+        </button>
+
+        <p class="register-redirect">
+          Don't have an account? <a routerLink="/register">Register Now</a>
+        </p>
+      </form>
+    </div>
+
+    <div class="auth-splash-side">
+      <div class="auth-splash-icon">
+        <i data-lucide="layout"></i>
+      </div>
+      <h2>Your Central Workspace for Everyday Work</h2>
+      <p>Streamline your productivity and manage your tasks efficiently with our comprehensive tracking solution.</p>
+    </div>
+  </div>
+</div>

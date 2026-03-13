@@ -1,0 +1,189 @@
+<header class="top-bar">
+    <div class="welcome-msg">
+        <h2>Workstation Monitor</h2>
+        <p class="date-now">{{ todayStr }}</p>
+    </div>
+    <div class="actions">
+        @if (!(state$ | async)?.shiftEnded) {
+            <button class="btn btn-primary" (click)="finishDay()" style="background: var(--danger);">
+                <i data-lucide="log-out"></i> Finish Day
+            </button>
+        } @else {
+            <button class="btn btn-primary" (click)="focusService.resumeShift()" style="background: var(--success);">
+                <i data-lucide="play"></i> Resume Tracking
+            </button>
+        }
+        <button class="btn btn-secondary" (click)="focusService.exportToCSV()">
+            <i data-lucide="download"></i> Export Reports
+        </button>
+        @if (state$ | async; as state) {
+            <div class="status-badge" style="background: rgba(59, 130, 246, 0.1); padding: 8px 16px; border-radius: 12px; font-weight: 600; color: var(--accent-blue);">
+                {{ state.startTime }} - {{ state.endTime }}
+            </div>
+            @if (state.isHalfDay) {
+                <div class="half-day-badge" style="background: rgba(239, 68, 68, 0.1); padding: 8px 16px; border-radius: 12px; font-weight: 700; color: var(--danger); border: 1px solid rgba(239, 68, 68, 0.2);">
+                    <i data-lucide="alert-circle" style="width: 14px; display: inline; vertical-align: middle; margin-right: 4px;"></i> HALF DAY
+                </div>
+            }
+        }
+    </div>
+</header>
+
+<section class="stats-bar">
+    @if (state$ | async; as state) {
+        <div class="glass-card mini-stat">
+            <div class="stat-icon bg-blue"><i data-lucide="cpu"></i></div>
+            <div class="stat-info">
+                <h4>Productive Time</h4>
+                <span>{{ fmtTime(state.totalWorkSeconds) }}</span>
+            </div>
+        </div>
+        <div class="glass-card mini-stat">
+            <div class="stat-icon bg-teal"><i data-lucide="coffee"></i></div>
+            <div class="stat-info">
+                <h4>Break / Idle</h4>
+                <span>{{ fmtTime(state.totalBreakSeconds) }}</span>
+            </div>
+        </div>
+    }
+    <div class="glass-card mini-stat">
+        <div class="stat-icon bg-indigo"><i data-lucide="check-circle-2"></i></div>
+        <div class="stat-info">
+            <h4>Sprint Deliveries</h4>
+            <span>{{ (focusService.tasks$ | async)?.length || 0 }}</span>
+        </div>
+    </div>
+    <div class="glass-card mini-stat">
+        <div class="stat-icon bg-amber"><i data-lucide="zap"></i></div>
+        <div class="stat-info">
+            <h4>Efficiency Score</h4>
+            <span>{{ (focusScore$ | async) || 0 }}%</span>
+        </div>
+    </div>
+</section>
+
+<section class="dashboard-grid">
+    <div class="glass-card">
+        @if (state$ | async; as state) {
+            <div class="card-header">
+                <h3 class="card-title"><i data-lucide="clock"></i> Shift Pulse</h3>
+                @if (state.shiftEnded) {
+                    <span style="font-size: 0.85rem; color: var(--danger); font-weight: 600;">Shift Logged & Stopped</span>
+                } @else if (!state.meetingMode) {
+                    <span style="font-size: 0.85rem; color: var(--warning); font-weight: 600;">Tracking Active</span>
+                } @else {
+                    <span style="font-size: 0.85rem; color: var(--accent-teal); font-weight: 600;">Meeting Mode Active</span>
+                }
+            </div>
+        }
+        
+        @if (progressData$ | async; as progress) {
+            <div class="timer-container">
+                <svg class="progress-ring" width="220" height="220">
+                    <circle stroke="rgba(255,255,255,0.04)" stroke-width="12" fill="transparent" r="100" cx="110" cy="110"/>
+                    <circle stroke="url(#blue-grad)" stroke-width="12" stroke-linecap="round" fill="transparent" r="100" cx="110" cy="110" class="ring-fill" 
+                        [style.strokeDasharray]="628" 
+                        [style.strokeDashoffset]="progress.offset"/>
+                    <defs>
+                        <linearGradient id="blue-grad" x1="0%" y1="0%" x2="100%" y2="0%">
+                            <stop offset="0%" stop-color="#3b82f6" />
+                            <stop offset="100%" stop-color="#8b5cf6" />
+                        </linearGradient>
+                    </defs>
+                </svg>
+                <div class="time-display">
+                    <span class="percentage-val">{{ progress.percentage }}%</span>
+                    <span class="status-label">Availability</span>
+                </div>
+            </div>
+        }
+
+        @if (state$ | async; as state) {
+            <div class="meeting-toggle">
+                <div style="display: flex; align-items: center; gap: 0.8rem;">
+                    <i data-lucide="headset" style="color: var(--accent-teal);"></i>
+                    <div>
+                        <p style="font-size: 0.95rem; font-weight: 600;">Meeting Mode</p>
+                    </div>
+                </div>
+                <div class="toggle-switch" [class.active]="state.meetingMode" (click)="toggleMeeting()">
+                    <div class="toggle-knob"></div>
+                </div>
+            </div>
+        }
+
+        <div style="margin-top: 2.5rem; display: flex; justify-content: space-between; font-size: 0.9rem;">
+            <span style="color: var(--text-secondary);">Quota Remaining:</span>
+            <span style="font-weight: 700; color: var(--accent-blue);">{{ (progressData$ | async)?.remaining }}</span>
+        </div>
+    </div>
+
+    <div class="glass-card">
+        <div class="card-header">
+            <h3 class="card-title"><i data-lucide="list-todo"></i> Development Sprint</h3>
+        </div>
+        
+        <select [ngModel]="activeProject$ | async" (change)="onProjectChange($event)" style="width: 100%; background: rgba(0,0,0,0.3); border: 1px solid var(--border-glass); color: white; padding: 10px; border-radius: 12px; margin-bottom: 1.5rem; outline: none; font-family: inherit;">
+            @for (p of availableProjects; track p.id) {
+                <option [value]="p.id">Project: {{ p.name }}</option>
+            }
+        </select>
+
+        <form class="task-form" (submit)="addTask()">
+            <input type="text" [(ngModel)]="newTaskText" name="task" placeholder="Initiate new task...">
+            <button type="submit" class="btn btn-primary" style="padding: 0 1.5rem;">Add</button>
+        </form>
+
+        <div class="task-list-container">
+            <ul style="list-style: none;">
+                @for (t of filteredTasks$ | async; track t.id) {
+                    <li class="task-item">
+                        <div class="task-check" [class.done]="t.completed" (click)="toggleTask(t.id)">
+                            @if (t.completed) {
+                                <i data-lucide="check" style="width:14px; color:white"></i>
+                            }
+                        </div>
+                        <div class="task-content" [class.done]="t.completed">
+                            <p>{{ t.text }}</p>
+                        </div>
+                    </li>
+                }
+            </ul>
+            @if (!(filteredTasks$ | async) || (filteredTasks$ | async)?.length === 0) {
+                <div style="text-align: center; padding: 3rem 0;">
+                    <i data-lucide="terminal" style="opacity: 0.2; width: 48px; height: 48px; margin-bottom: 1rem;"></i>
+                    <p style="color: var(--text-secondary);">No active development tasks.</p>
+                </div>
+            }
+        </div>
+    </div>
+</section>
+
+<!-- Shift Report Modal -->
+<div class="report-overlay" [class.visible]="showSummary">
+    <div class="glass-card summary-card">
+        <div class="avatar" style="width: 80px; height: 80px; margin: 0 auto 2rem; font-size: 2rem;">PD</div>
+        <h2 style="font-size: 2.2rem; margin-bottom: 0.5rem;">Daily Recap</h2>
+        <p style="color: var(--text-secondary); margin-bottom: 2.5rem;">Your sprint session has concluded successfully.</p>
+        
+        @if (state$ | async; as state) {
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; margin-bottom: 3rem;">
+                <div style="background: rgba(255,255,255,0.03); padding: 1.5rem; border-radius: 20px; text-align: left;">
+                    <p style="font-size: 0.8rem; color: var(--text-secondary); text-transform: uppercase;">Productive</p>
+                    <span style="font-size: 1.5rem; font-weight: 800; color: var(--accent-blue);">{{ fmtTime(state.totalWorkSeconds) }}</span>
+                </div>
+                <div style="background: rgba(255,255,255,0.03); padding: 1.5rem; border-radius: 20px; text-align: left;">
+                    <p style="font-size: 0.8rem; color: var(--text-secondary); text-transform: uppercase;">Tasks Closed</p>
+                    <span style="font-size: 1.5rem; font-weight: 800; color: var(--accent-teal);">{{ (focusService.tasks$ | async)?.length || 0 }}</span>
+                </div>
+            </div>
+        }
+
+        <button class="btn btn-primary" style="width: 100%; justify-content: center; padding: 1.25rem; margin-bottom: 1rem;" (click)="showSummary = false">
+            Acknowledge & Finalize
+        </button>
+        <button class="btn btn-secondary" style="width: 100%; justify-content: center; padding: 1rem;" (click)="showSummary = false" routerLink="/analytics">
+            <i data-lucide="bar-chart-3"></i> View Full Analytics
+        </button>
+    </div>
+</div>

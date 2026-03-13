@@ -1,0 +1,6 @@
+@if (authService.currentUser$ | async) {
+  <app-sidebar></app-sidebar>
+}
+<main [class.main-stage]="authService.isLoggedIn()">
+    <router-outlet></router-outlet>
+</main>

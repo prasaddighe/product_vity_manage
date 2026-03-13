@@ -1,0 +1,64 @@
+<div class="auth-container">
+  <div class="auth-split-layout">
+    <div class="auth-form-side">
+      <div class="auth-brand-logo">
+        <i data-lucide="zap"></i>
+      </div>
+      
+      <div class="auth-title">
+        <h1>Create Account</h1>
+        <p class="auth-subtitle">Join our productivity workspace today</p>
+      </div>
+
+      <form (submit)="onRegister()" class="auth-form">
+        <div class="auth-input-group">
+          <label>Full Name<span>*</span></label>
+          <input type="text" [(ngModel)]="fullName" name="fullName" placeholder="Enter your full name" required [disabled]="isLoading">
+        </div>
+
+        <div class="auth-input-group">
+          <label>Username<span>*</span></label>
+          <input type="text" [(ngModel)]="username" name="username" placeholder="Choose a username" required [disabled]="isLoading">
+        </div>
+        
+        <div class="auth-input-group">
+          <label>Email Address<span>*</span></label>
+          <input type="email" [(ngModel)]="email" name="email" placeholder="Enter your email" required [disabled]="isLoading">
+        </div>
+
+        <div class="auth-input-group">
+          <label>Password<span>*</span></label>
+          <input type="password" [(ngModel)]="password" name="password" placeholder="Create a password" required [disabled]="isLoading">
+        </div>
+
+        @if (error) {
+          <p class="error-msg">{{ error }}</p>
+        }
+
+        @if (successMsg) {
+          <p class="success-msg">{{ successMsg }}</p>
+        }
+
+        <button type="submit" class="auth-primary-btn" [disabled]="isLoading">
+          @if (isLoading) {
+            <span>Registering...</span>
+          } @else {
+            <span>Register</span>
+          }
+        </button>
+
+        <p class="register-redirect">
+          Already have an account? <a routerLink="/login">Sign In Now</a>
+        </p>
+      </form>
+    </div>
+
+    <div class="auth-splash-side">
+      <div class="auth-splash-icon">
+        <i data-lucide="user-plus"></i>
+      </div>
+      <h2>Your Journey to Peak Productivity Starts Here</h2>
+      <p>Join thousands of professionals who manage their tasks and time with our advanced tracking ecosystem.</p>
+    </div>
+  </div>
+</div>

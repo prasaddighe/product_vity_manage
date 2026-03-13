@@ -1,0 +1,106 @@
+<div class="chat-container">
+    <!-- User List Sidebar -->
+    <div class="chat-sidebar">
+        <div class="sidebar-header">
+            <h2>Team Chat</h2>
+        </div>
+        <div class="user-list">
+            <!-- General Channel -->
+            <div class="user-item general-room" 
+                 [class.active]="selectedMember?.id === roomGeneralId"
+                 (click)="selectGeneralChannel()">
+                <div class="user-avatar" style="background: var(--accent-primary); border: none;">
+                    GC
+                </div>
+                <div class="user-info">
+                    <span class="name">General Channel</span>
+                    <span class="role" style="color: var(--accent-primary);">Join the Discussion</span>
+                </div>
+                <div class="status-indicator status-online"></div>
+            </div>
+
+            <div class="divider-small" style="height: 1px; background: var(--border-glass); margin: 0.5rem 1rem; opacity: 0.5;"></div>
+
+            @for (member of filteredMembers$ | async; track member.id) {
+                <div class="user-item" 
+                     [class.active]="selectedMember?.id === member.id"
+                     (click)="selectMember(member)">
+                    <div class="user-avatar">
+                        {{ member.avatar }}
+                    </div>
+                    <div class="user-info">
+                        <span class="name">{{ member.name }}</span>
+                        <span class="role">{{ member.role }}</span>
+                    </div>
+                    <div class="status-indicator" 
+                         [ngClass]="{
+                            'status-online': member.status === 'Focused' || member.status === 'Idle',
+                            'status-focused': member.status === 'Focused',
+                            'status-meeting': member.status === 'In Meeting',
+                            'status-offline': member.status === 'Offline'
+                         }">
+                    </div>
+                </div>
+            }
+        </div>
+    </div>
+
+    <!-- Chat Area -->
+    <div class="chat-main">
+        @if (selectedMember) {
+            <div class="chat-header">
+                <div class="user-avatar" style="width: 38px; height: 38px; font-size: 0.9rem; margin-right: 1rem; border-radius: 10px;">
+                    {{ selectedMember.avatar }}
+                </div>
+                <div>
+                    <h3 style="margin: 0; font-size: 1.1rem; color: var(--text-primary);">{{ selectedMember.name }}</h3>
+                    <div style="display: flex; align-items: center; gap: 0.5rem;">
+                        <div class="status-indicator" 
+                             style="width: 8px; height: 8px; margin: 0;"
+                             [ngClass]="{
+                                'status-online': selectedMember.status === 'Focused' || selectedMember.status === 'Idle',
+                                'status-focused': selectedMember.status === 'Focused',
+                                'status-meeting': selectedMember.status === 'In Meeting',
+                                'status-offline': selectedMember.status === 'Offline'
+                             }">
+                        </div>
+                        <span style="font-size: 0.8rem; color: var(--text-secondary);">{{ selectedMember.status }}</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="messages-container" #scrollContainer>
+                @for (msg of chatMessages; track msg.id) {
+                    <div class="message" [class.sent]="msg.senderId === currentUserId" [class.received]="msg.senderId !== currentUserId">
+                        @if (selectedMember.id === roomGeneralId && msg.senderId !== currentUserId) {
+                            <div class="message-sender" style="font-size: 0.75rem; font-weight: 700; color: var(--accent-blue); margin-bottom: 0.25rem;">
+                                {{ msg.senderId }} <!-- Ideally this would be a lookup, but for now ID/Name placeholder -->
+                            </div>
+                        }
+                        <div class="message-text">{{ msg.text }}</div>
+                        <div class="message-time">{{ msg.timestamp | date:'shortTime' }}</div>
+                    </div>
+                }
+            </div>
+
+            <div class="chat-input-area">
+                <div class="input-wrapper">
+                    <input type="text" 
+                           #chatInput
+                           placeholder="Type your message..." 
+                           [(ngModel)]="newMessage" 
+                           (keyup.enter)="sendMessage()">
+                    <button class="send-btn" (click)="sendMessage()">
+                        <i data-lucide="send" style="width: 20px; height: 20px;"></i>
+                    </button>
+                </div>
+            </div>
+        } @else {
+            <div class="no-chat-selected">
+                <i data-lucide="messages-square"></i>
+                <h3>Your Team Hub</h3>
+                <p>Select a teammate from the list to start a secure conversation.<br>Collaboration made simple and fast.</p>
+            </div>
+        }
+    </div>
+</div>

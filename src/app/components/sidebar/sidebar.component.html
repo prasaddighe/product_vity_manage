@@ -1,0 +1,63 @@
+<nav class="sidebar" [class.collapsed]="isCollapsed">
+    <div class="brand">
+        <i data-lucide="terminal" class="brand-icon"></i>
+        <h1>DevPulse</h1>
+        <button class="toggle-btn" (click)="toggle()">
+            <i [attr.data-lucide]="isCollapsed ? 'chevron-right' : 'chevron-left'"></i>
+        </button>
+    </div>
+
+
+    <div class="nav-links">
+        <a routerLink="/dashboard" routerLinkActive="active" class="nav-item">
+            <i data-lucide="layout-dashboard"></i>
+            <span>Dashboard</span>
+        </a>
+        <a routerLink="/portfolio" routerLinkActive="active" class="nav-item">
+            <i data-lucide="user-round"></i>
+            <span>Portfolio</span>
+        </a>
+        <a routerLink="/projects" routerLinkActive="active" class="nav-item">
+            <i data-lucide="briefcase"></i>
+            <span>Projects</span>
+        </a>
+        <a routerLink="/analytics" routerLinkActive="active" class="nav-item">
+            <i data-lucide="bar-chart-3"></i>
+            <span>Analytics</span>
+        </a>
+        <a routerLink="/chat" routerLinkActive="active" class="nav-item">
+            <i data-lucide="message-square"></i>
+            <span>Team Chat</span>
+        </a>
+        <a routerLink="/leave-management" routerLinkActive="active" class="nav-item">
+            <i data-lucide="calendar-off"></i>
+            <span>Leave Mgmt</span>
+        </a>
+        <a routerLink="/preferences" routerLinkActive="active" class="nav-item">
+            <i data-lucide="settings"></i>
+            <span>Preferences</span>
+        </a>
+    </div>
+
+    <div class="sidebar-footer">
+        @if (authService.currentUser$ | async; as user) {
+            <div class="user-profile" routerLink="/profile" style="cursor: pointer;">
+                <div class="avatar">
+                    @if (user.profileImage) {
+                        <img [src]="user.profileImage" style="width: 100%; height: 100%; border-radius: 50%; object-fit: cover;">
+                    } @else {
+                        {{ user.fullName.substring(0, 2).toUpperCase() }}
+                    }
+                </div>
+                <div class="user-info">
+                    <p style="font-weight: 700; font-size: 0.95rem;">{{ user.fullName }}</p>
+                    <p style="color: var(--text-secondary); font-size: 0.75rem;">&#64;{{ user.username }}</p>
+                </div>
+            </div>
+            <button (click)="logout()" class="nav-item" style="border: none; background: transparent; width: 100%; margin-top: 1rem;">
+                <i data-lucide="log-out" style="color: var(--danger);"></i>
+                <span style="color: var(--danger);">Logout</span>
+            </button>
+        }
+    </div>
+</nav>

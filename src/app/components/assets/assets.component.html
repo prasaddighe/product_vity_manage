@@ -1,0 +1,120 @@
+<header class="top-bar">
+    <div class="welcome-msg">
+        <h2>Asset Inventory</h2>
+        <p class="date-now">Manage your hardware and software resources</p>
+    </div>
+    <div class="actions">
+        <button class="btn btn-primary" (click)="toggleAddModal()">
+            <i data-lucide="plus-circle"></i> Provision Asset
+        </button>
+        <button class="btn btn-secondary">
+            <i data-lucide="filter"></i> Filter
+        </button>
+    </div>
+</header>
+
+<section class="asset-dashboard">
+    <div class="glass-card full-width">
+        <div class="card-header">
+            <h3 class="card-title"><i data-lucide="package"></i> Active Repository</h3>
+            <span class="badge">{{ (assets$ | async)?.length }} Total Assets</span>
+        </div>
+
+        <div class="table-container">
+            <table class="premium-table">
+                <thead>
+                    <tr>
+                        <th>Asset Name</th>
+                        <th>Type</th>
+                        <th>Identifier</th>
+                        <th>Assigned To</th>
+                        <th>Status</th>
+                        <th>Purchase Value</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @for (asset of (assets$ | async); track asset.id) {
+                        <tr>
+                            <td>
+                                <div class="asset-cell">
+                                    <div class="asset-icon">
+                                        @if (asset.type === 'Laptop') { <i data-lucide="laptop"></i> }
+                                        @else if (asset.type === 'Monitor') { <i data-lucide="monitor"></i> }
+                                        @else if (asset.type === 'License') { <i data-lucide="key"></i> }
+                                        @else { <i data-lucide="component"></i> }
+                                    </div>
+                                    <span>{{ asset.name }}</span>
+                                </div>
+                            </td>
+                            <td>{{ asset.type }}</td>
+                            <td class="mono">{{ asset.identifier }}</td>
+                            <td>{{ asset.assignedTo }}</td>
+                            <td><span class="status-badge" [ngClass]="getStatusClass(asset.status)">{{ asset.status }}</span></td>
+                            <td>${{ asset.value }}</td>
+                            <td>
+                                <div class="action-row">
+                                    <button class="icon-btn" title="Edit"><i data-lucide="edit-3"></i></button>
+                                    <button class="icon-btn danger" (click)="deleteAsset(asset.id)" title="Delete"><i data-lucide="trash-2"></i></button>
+                                </div>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</section>
+
+<!-- Add Asset Modal Overlay -->
+@if (showAddModal) {
+    <div class="report-overlay visible">
+        <div class="glass-card modal-card">
+            <div class="card-header">
+                <h3 class="card-title">New Asset Provisioning</h3>
+                <button class="icon-btn" (click)="toggleAddModal()"><i data-lucide="x"></i></button>
+            </div>
+            
+            <form class="asset-form" (submit)="saveAsset()">
+                <div class="form-grid">
+                    <div class="input-group">
+                        <label>Asset Name</label>
+                        <input type="text" [(ngModel)]="newAsset.name" name="name" placeholder="e.g. MacBook Pro M3" required>
+                    </div>
+                    <div class="input-group">
+                        <label>Identifier (SN/ID)</label>
+                        <input type="text" [(ngModel)]="newAsset.identifier" name="identifier" placeholder="APP-LAP-XXXX" required>
+                    </div>
+                    <div class="input-group">
+                        <label>Asset Type</label>
+                        <select [(ngModel)]="newAsset.type" name="type">
+                            <option value="Laptop">Laptop</option>
+                            <option value="Monitor">Monitor</option>
+                            <option value="License">License</option>
+                            <option value="Peripheral">Peripheral</option>
+                            <option value="Tablet">Tablet</option>
+                            <option value="Other">Other</option>
+                        </select>
+                    </div>
+                    <div class="input-group">
+                        <label>Assigned To</label>
+                        <input type="text" [(ngModel)]="newAsset.assignedTo" name="assignedTo" placeholder="Employee Name">
+                    </div>
+                    <div class="input-group">
+                        <label>Purchase Date</label>
+                        <input type="date" [(ngModel)]="newAsset.purchaseDate" name="purchaseDate">
+                    </div>
+                    <div class="input-group">
+                        <label>Asset Value ($)</label>
+                        <input type="number" [(ngModel)]="newAsset.value" name="value" placeholder="0.00">
+                    </div>
+                </div>
+                
+                <div class="form-actions">
+                    <button type="button" class="btn btn-secondary" (click)="toggleAddModal()">Cancel</button>
+                    <button type="submit" class="btn btn-primary">Add to Inventory</button>
+                </div>
+            </form>
+        </div>
+    </div>
+}

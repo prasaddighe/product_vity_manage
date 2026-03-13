@@ -1,0 +1,25 @@
+<header class="top-bar">
+    <div class="welcome-msg">
+        <h2>System Preferences</h2>
+        <p>Customize your workplace constraints</p>
+    </div>
+</header>
+<div class="glass-card settings-box">
+    <div class="settings-item">
+        <div>
+            <p style="font-weight: 600;">Shift Trigger Time</p>
+            <p style="font-size: 0.8rem; color: var(--text-secondary);">Define when your work day initiates</p>
+        </div>
+        <input type="time" [(ngModel)]="startTime">
+    </div>
+    <div class="settings-item">
+        <div>
+            <p style="font-weight: 600;">Shift Termination Time</p>
+            <p style="font-size: 0.8rem; color: var(--text-secondary);">Define your official logout time</p>
+        </div>
+        <input type="time" [(ngModel)]="endTime">
+    </div>
+    <div style="margin-top: 3rem;">
+        <button class="btn btn-primary" (click)="save()">Update System Configuration</button>
+    </div>
+</div>

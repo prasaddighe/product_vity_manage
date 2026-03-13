@@ -1,0 +1,176 @@
+<div class="content-view">
+  <header class="top-bar">
+    <div class="welcome-msg">
+      <h2>Leave Management</h2>
+      <p>{{ (currentUser$ | async)?.role === 'Admin' ? 'Admin Portal - Manage Team Leaves' : 'Plan your rest and manage your time off' }}</p>
+    </div>
+    <div class="actions">
+      @if ((currentUser$ | async)?.role === 'User') {
+        <button class="btn btn-primary" (click)="showRequestForm = true">
+          <i data-lucide="plus"></i> Request Leave
+        </button>
+      }
+    </div>
+  </header>
+
+  <!-- Leave Balances (Only for normal users) -->
+  @if ((currentUser$ | async)?.role === 'User') {
+    <section class="stats-bar" style="grid-template-columns: repeat(4, 1fr);">
+      @for (balance of balances$ | async; track balance.type) {
+        <div class="glass-card mini-stat">
+          <div class="stat-icon" [style.background]="balance.color + '20'" [style.color]="balance.color">
+            <i data-lucide="calendar-check"></i>
+          </div>
+          <div class="stat-info">
+            <h4>{{ balance.type }} Leave</h4>
+            <span>{{ balance.remaining }} / {{ balance.allocated }}</span>
+            <p style="font-size: 0.7rem; color: var(--text-secondary);">Days Remaining</p>
+          </div>
+        </div>
+      }
+    </section>
+  }
+
+  <div class="dashboard-grid" style="grid-template-columns: 1fr;">
+    <div class="glass-card" style="padding: 0; overflow: hidden;">
+      <div class="card-header" style="padding: 1.75rem; display: flex; justify-content: space-between; align-items: center;">
+        <h3 class="card-title">
+          <i data-lucide="history"></i> 
+          {{ (currentUser$ | async)?.role === 'Admin' ? 'Team Leave Requests' : 'My Leave History' }}
+        </h3>
+        @if ((currentUser$ | async)?.role === 'Admin') {
+          <span class="accuracy-badge high">Admin Access</span>
+        }
+      </div>
+      <table class="history-table">
+        <thead>
+          <tr>
+            @if ((currentUser$ | async)?.role === 'Admin') {
+              <th>Employee</th>
+            }
+            <th>Type</th>
+            <th>Period</th>
+            <th>Days</th>
+            <th>Reason</th>
+            <th>Status</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (leave of (paginatedLeaves$ | async); track leave.id) {
+            <tr>
+              @if ((currentUser$ | async)?.role === 'Admin') {
+                <td style="font-weight: 700; color: var(--accent-blue);">{{ leave.userName }}</td>
+              }
+              <td>
+                <div style="display: flex; align-items: center; gap: 0.5rem;">
+                  <span class="status-indicator" [style.background]="getTypeColor(leave.type)"></span>
+                  {{ leave.type }}
+                </div>
+              </td>
+              <td>{{ leave.startDate }} to {{ leave.endDate }}</td>
+              <td>{{ calculateDays(leave.startDate, leave.endDate) }}</td>
+              <td style="max-width: 200px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;" [title]="leave.reason">
+                {{ leave.reason }}
+              </td>
+              <td>
+                <span class="accuracy-badge" [class.high]="leave.status === 'Approved'" 
+                      [class.med]="leave.status === 'Pending'"
+                      [class.low]="leave.status === 'Rejected'">
+                  {{ leave.status }}
+                </span>
+              </td>
+              <td>
+                <div style="display: flex; gap: 0.5rem;">
+                  @if ((currentUser$ | async)?.role === 'Admin' && leave.status === 'Pending') {
+                    <button class="btn-icon approve" (click)="updateStatus(leave.id, 'Approved')" title="Approve Request">
+                      <i data-lucide="check" style="color: var(--success); width: 16px;"></i>
+                    </button>
+                    <button class="btn-icon reject" (click)="updateStatus(leave.id, 'Rejected')" title="Reject Request">
+                      <i data-lucide="x" style="color: var(--danger); width: 16px;"></i>
+                    </button>
+                  } @else if ((currentUser$ | async)?.role === 'User' && leave.status === 'Pending') {
+                    <button class="btn-icon" (click)="cancelLeave(leave.id)" title="Cancel Request">
+                      <i data-lucide="trash-2" style="color: var(--danger); width: 16px;"></i>
+                    </button>
+                  }
+                </div>
+              </td>
+            </tr>
+          }
+          @if ((filteredLeaves$ | async)?.length === 0) {
+            <tr>
+              <td [attr.colspan]="(currentUser$ | async)?.role === 'Admin' ? 7 : 6" style="text-align: center; padding: 3rem; color: var(--text-secondary);">
+                No leave records found.
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+      @if (filteredLeaves$ | async; as allLeaves) {
+        @if (allLeaves.length > 0) {
+          <div class="pagination-bar">
+            <span>
+              Showing {{ getStartRecord(allLeaves.length) }}-{{ getEndRecord(allLeaves.length) }} of {{ allLeaves.length }}
+            </span>
+            <div class="pagination-controls">
+              <button class="btn btn-secondary" (click)="prevPage()" [disabled]="currentPage === 1">
+                Previous
+              </button>
+              <span>Page {{ currentPage }} of {{ getTotalPages(allLeaves.length) }}</span>
+              <button class="btn btn-secondary" (click)="nextPage(allLeaves.length)" [disabled]="currentPage === getTotalPages(allLeaves.length)">
+                Next
+              </button>
+            </div>
+          </div>
+        }
+      }
+    </div>
+  </div>
+
+  <!-- Request Modal -->
+  <div class="report-overlay" [class.visible]="showRequestForm">
+    <div class="glass-card summary-card" style="max-width: 550px; text-align: left; padding: 2.5rem;">
+      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem;">
+        <h3 style="margin:0">Request New Leave</h3>
+        <button class="btn-icon" (click)="showRequestForm = false">
+          <i data-lucide="x" style="width: 16px;"></i>
+        </button>
+      </div>
+
+      <form (submit)="onSubmit()">
+        <div class="auth-input-group">
+          <label>Leave Type<span>*</span></label>
+          <select [(ngModel)]="newLeave.type" name="type" required style="width: 100%; padding: 0.85rem; background: rgba(0,0,0,0.3); border: 1px solid var(--border-glass); border-radius: 12px; color: white; outline: none;">
+            <option value="Sick">Sick Leave</option>
+            <option value="Casual">Casual Leave</option>
+            <option value="Earned">Earned Leave</option>
+            <option value="Maternity/Paternity">Maternity/Paternity Leave</option>
+          </select>
+        </div>
+
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+          <div class="auth-input-group">
+            <label>Start Date<span>*</span></label>
+            <input type="date" [(ngModel)]="newLeave.startDate" name="startDate" required>
+          </div>
+          <div class="auth-input-group">
+            <label>End Date<span>*</span></label>
+            <input type="date" [(ngModel)]="newLeave.endDate" name="endDate" required>
+          </div>
+        </div>
+
+        <div class="auth-input-group">
+          <label>Reason for Leave<span>*</span></label>
+          <textarea [(ngModel)]="newLeave.reason" name="reason" placeholder="Explain your reason..." required 
+                    style="width: 100%; padding: 0.85rem; background: rgba(0,0,0,0.3); border: 1px solid var(--border-glass); border-radius: 12px; color: white; min-height: 100px; resize: vertical; outline: none;"></textarea>
+        </div>
+
+        <div style="display: flex; gap: 1rem; margin-top: 2rem;">
+          <button type="button" class="btn btn-secondary" style="flex: 1; justify-content: center;" (click)="showRequestForm = false">Cancel</button>
+          <button type="submit" class="btn btn-primary" style="flex: 1; justify-content: center;">Submit Request</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>

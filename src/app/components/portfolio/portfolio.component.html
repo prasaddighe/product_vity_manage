@@ -1,0 +1,85 @@
+<div class="portfolio-container" *ngIf="authService.currentUser$ | async as user">
+    <!-- Hero Section -->
+    <header class="portfolio-header">
+        <div class="hero-content">
+            <div class="profile-frame">
+                <img [src]="user.profileImage || 'https://api.dicebear.com/7.x/avataaars/svg?seed=' + user.username" alt="Profile" class="profile-pic">
+                <div class="status-badge pulse">Available for Hire</div>
+            </div>
+            <div class="hero-text">
+                <h1>{{ user.fullName.split(' ')[0] }} <span class="gradient-text">{{ user.fullName.split(' ')[1] || 'V' }}</span></h1>
+                <p class="role">Lead Full Stack Developer & UI/UX Visionary</p>
+                <div class="social-links">
+                    <a href="#" class="social-btn"><i data-lucide="github"></i></a>
+                    <a href="https://www.linkedin.com/in/prasad-dighe-2121a6270/?locale=en_US" class="social-btn"><i data-lucide="linkedin"></i></a>
+                    <a href="#" class="social-btn"><i data-lucide="twitter"></i></a>
+                    <a href="#" class="social-btn primary"><i data-lucide="mail"></i> Contact Me</a>
+                </div>
+            </div>
+        </div>
+        <div class="hero-bg">
+            <div class="circle c1"></div>
+            <div class="circle c2"></div>
+        </div>
+    </header>
+
+    <!-- Stats Section -->
+    <div class="stats-grid">
+        <div class="glass-card stat-card">
+            <h3>5+</h3>
+            <p>Years Experience</p>
+        </div>
+        <div class="glass-card stat-card">
+            <h3>24</h3>
+            <p>Projects Completed</p>
+        </div>
+        <div class="glass-card stat-card">
+            <h3>1.2k</h3>
+            <p>GitHub Commits</p>
+        </div>
+        <div class="glass-card stat-card">
+            <h3>10</h3>
+            <p>Tech Certifications</p>
+        </div>
+    </div>
+
+    <!-- Tech Stack -->
+    <section class="section">
+        <h2 class="section-title"><i data-lucide="cpu"></i> Technologies I Wield</h2>
+        <div class="tech-grid">
+            <div class="tech-item glass-card" *ngFor="let tech of techStack">
+                <div class="tech-icon" [style.background]="tech.color + '22'" [style.color]="tech.color">
+                    <i [attr.data-lucide]="tech.icon"></i>
+                </div>
+                <span>{{ tech.name }}</span>
+                <div class="progress-bar">
+                    <div class="progress" [style.width]="tech.level + '%'" [style.background]="tech.color"></div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Featured Projects -->
+    <section class="section">
+        <h2 class="section-title"><i data-lucide="layers"></i> Featured Creations</h2>
+        <div class="projects-grid">
+            <div class="glass-card project-card" *ngFor="let project of projects">
+                <div class="project-img" [style.background-image]="'url(' + project.image + ')'">
+                    <div class="project-overlay">
+                        <div class="tags">
+                            <span *ngFor="let tag of project.tags">{{ tag }}</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="project-info">
+                    <h3>{{ project.title }}</h3>
+                    <p>{{ project.description }}</p>
+                    <div class="project-footer">
+                        <a href="#" class="btn-link"><i data-lucide="external-link"></i> Live Demo</a>
+                        <a href="#" class="btn-link"><i data-lucide="code-2"></i> Source</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+</div>

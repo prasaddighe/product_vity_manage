@@ -1,0 +1,19 @@
+<header class="top-bar">
+    <div class="welcome-msg">
+        <h2>Project Portfolio</h2>
+        <p>Select your primary developmental focus</p>
+    </div>
+</header>
+
+<div class="projects-grid">
+    @for (p of projects; track p.id) {
+        <div class="project-card">
+            <h3>{{ p.name }}</h3>
+            <p style="margin-top:0.5rem; color:var(--text-secondary);">Lead: <strong>{{ p.lead }}</strong></p>
+            <div style="margin-top:1.5rem; display:flex; justify-content:space-between; align-items:center;">
+                <span style="font-size:0.8rem; background:rgba(255,255,255,0.05); padding:4px 10px; border-radius:10px;">{{ p.tasks }} Tasks</span>
+                <button class="btn btn-primary" style="padding: 6px 12px; font-size: 0.8rem;" (click)="focusOn(p.id)">Switch Focus</button>
+            </div>
+        </div>
+    }
+</div>
